@@ -1,0 +1,12 @@
+# Local downloads, source data and machine-specific collection records
+/*.zip
+/local-only/
+/samples/
+/outputs/
+*.log
+.env
+.env.*
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/

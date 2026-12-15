@@ -1,0 +1,7 @@
+pair_id,split,project,shot,old_revision,new_revision,reason
+C-D15,development,Charge,030_0050,1391,1416,unresolved_video_vs_png_output_protocol
+C-T26,test,Charge,060_0100,3163,3201,long_frames_policy_stop
+S-D03,development,Singularity,020_0090,2210,2217,long_frames_manual_stop
+S-D19,development,Singularity,100_0040,2610,2654,long_frames_manual_stop
+S-D20,development,Singularity,110_0005,2304,2662,missing_camera_and_incompatible_device
+S-T05,test,Singularity,020_0060,892,2210,missing_camera

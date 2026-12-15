@@ -1,0 +1,7 @@
+# Keep CSV byte streams identical to the archived measurements.
+*.csv -text
+*.jpg binary
+*.svg text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+SHA256SUMS text eol=lf
