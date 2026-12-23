@@ -4,9 +4,9 @@
 
 [![Zenodo DOI 10.5281/zenodo.25240203](https://zenodo.org/badge/DOI/10.5281/zenodo.25240203.svg)](https://doi.org/10.5281/zenodo.25240203) [![Data license CC BY 4.0](https://img.shields.io/badge/Data-CC%20BY%204.0-14765f)](LICENSE) [![Citation File Format 1.2.0](https://img.shields.io/badge/Citation-CFF%201.2.0-216493)](CITATION.cff)
 
-**Paper code** · [Reproduce Table 3](paper/README.md#reproduce-table-3) · [Reproduce Table 5](paper/README.md#reproduce-table-5) · [Predictor](paper/src/predictor.py) · [Scheduler](paper/src/scheduler.py) · [Simulator](paper/src/simulator.py)
+**Paper code** · [Reproduction guide](paper/README.md) · [Predictor](paper/src/predictor.py) · [Scheduler](paper/src/scheduler.py) · [Simulator](paper/src/simulator.py) · [Five-node measurements](paper/prototype/README.md)
 
-This repository accompanies *Limited-Priority Scheduling with Cross-Revision Runtime Prediction for Shared GPU Rendering Clusters*. Run 11 runtime predictors and replay 160 scheduling scenarios on CPU using the included traces.
+This repository accompanies *Limited-Priority Scheduling with Cross-Revision Runtime Prediction for Shared GPU Rendering Clusters*. Use the included traces to reproduce prediction, scheduling, ablation and scaling results, regenerate the empirical figures and audit the five-node measurements on CPU.
 
 ![119 revision pairs, 238 runs, 22,319 frame measurements](figures/summary.svg)
 
@@ -108,7 +108,7 @@ Cite the version DOI above when using these measurements. When using the paper c
 
 Each version has its own DOI. To find the latest release, follow the [all-versions DOI](https://doi.org/10.5281/zenodo.25240202).
 
-The repository also includes two sample images, Python examples and the paper code. The Zenodo DOI identifies the dataset archives above. The original Blender scenes, full rendered sequences, private logs and scheduling experiments are outside the scope of this dataset.
+GitHub also hosts the Python examples, paper code and separate [Mix-10 measurements](paper/prototype/README.md). The Zenodo DOI identifies the two dataset archives above. The original Blender scenes, full rendered sequences, private logs and scheduling experiments are outside the scope of this dataset.
 
 ## License and attribution
 

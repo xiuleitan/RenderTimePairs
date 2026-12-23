@@ -1,10 +1,10 @@
 # Cross-revision runtime prediction and limited-priority scheduling
 
-[中文说明](README.zh-CN.md) · [Dataset](../README.md) · [Prediction](#reproduce-table-3) · [Scheduling](#reproduce-table-5) · [Scheduler](src/scheduler.py) · [Simulator](src/simulator.py)
+[中文说明](README.zh-CN.md) · [Dataset](../README.md) · [Reproduction guide](#reproduction-guide) · [Predictor](src/predictor.py) · [Scheduler](src/scheduler.py) · [Five-node measurements](prototype/README.md)
 
-This directory accompanies *Limited-Priority Scheduling with Cross-Revision Runtime Prediction for Shared GPU Rendering Clusters*. It covers offline prediction (Section 7.2) and five-GPU queue replay with partial history sharing (Section 7.4). Both experiments run on CPU using the included timing tables. You can skip the image archive, Blender and GPU setup.
+This directory accompanies *Limited-Priority Scheduling with Cross-Revision Runtime Prediction for Shared GPU Rendering Clusters*. Run the prediction and scheduling experiments and audit the five-node measurements on CPU using the included CSVs. No image archive, Blender installation or GPU is required for replay.
 
-## Reproduce Table 3
+## Setup
 
 From the root of a clone or an extracted [repository ZIP](https://github.com/xiuleitan/RenderTimePairs/archive/refs/heads/main.zip), run the following in a POSIX shell with Python 3.12.
 
@@ -13,10 +13,49 @@ cd paper
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-python reproduce.py --experiment prediction
 ```
 
 On Windows, create the environment with `py -3.12 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. NumPy 2.3.5 is the only external dependency. Once installed, the experiment runs offline.
+
+## Reproduction guide
+
+Use `python reproduce.py --experiment NAME` inside `paper/` for one experiment. For a full run, including the extended checks, use the following command. The worker count limits parallel CPU processes for independent queues. The default is one.
+
+```sh
+python reproduce.py --all --workers 4
+```
+
+For a smaller check, run `python reproduce.py --all --quick --workers 2`. A quick run uses fewer cases and skips the full Monte Carlo comparisons. It still verifies all four prototype policies. Full outputs are saved under `outputs/NAME/` and kept separate from quick outputs. Repeated runs replace the generated files for that experiment.
+
+| Manuscript | Experiment name | Outputs to inspect |
+| --- | --- | --- |
+| Table 1, Figs. 1–2 | [dataset](experiments/dataset.py) | `table1.csv`, `job_minutes.csv`, `shared_means.csv`, `figure1.svg`, `figure2.svg` |
+| Table 3 | [prediction](experiments/prediction.py) | `table3.csv`, `zero_feedback.csv`, `matched.csv` |
+| Fig. 4 | [bridge](experiments/bridge.py) | `figure4.svg`, `figure4.csv`, `bridge_contrasts.csv` |
+| Table 4 | [coverage](experiments/coverage.py) | `table4a.csv`, `table4b.csv`, `coverage_runs.csv` |
+| Table 5 | [scheduling](experiments/scheduling.py) | `table5.csv`, `pooled.csv`, `example_blocks.csv` |
+| Table 6, Fig. 5 | [individual](experiments/individual.py) | `table6a.csv`, `table6b.csv`, `individual_runs.csv`, `figure5.svg` |
+| Table 7, Fig. 6 | [ablation](experiments/ablation.py) | `table7.csv`, `contrasts.csv`, `ablation_runs.csv`, `figure6.svg` |
+| Table 8, Fig. 7 | [scalability](experiments/scalability.py) | `table8a.csv`, `table8b.csv`, `table8c.csv`, `scaling.csv`, `figure7.svg` |
+| Section 7.7, extended workload checks | [sensitivity](experiments/sensitivity.py) | `sensitivity_runs.csv`, `sensitivity.csv`, `sensitivity_paired.csv` |
+| Sections 7.3 and 7.7, local timings | [timing](experiments/timing.py) | `timing.csv`, `timing_predictors.csv` |
+| Table 9 | [prototype](experiments/prototype.py) | `table9.csv`, `calibrated.csv` and the [measurement guide](prototype/README.md) |
+
+Table 2 lists the settings implemented by these drivers. Figure 3 is the scheduling architecture diagram. The empirical plots are editable SVGs generated from newly computed values. Their typography can vary with locally installed fonts.
+
+### Reading the comparisons
+
+- **Prediction and scheduling.** Figure 4 compares eight predictors with fixed provider eligibility. Only the explicitly selected Oracle-V control reads future provider render-call times. It still estimates startup and wall overhead online. The remaining-work comparison uses contests with multiple eligible jobs. Paired bootstrap intervals keep the two loads for a roster and provider mask together.
+- **Individual returns.** Across 35 providers at two loads, vary only the focal job's history and reward. Record the time when it hides history, shares without a reward, and shares with the reward. A delay of at most 0.01 min counts as a tie. Offset is capped separately for each harmed provider.
+- **Mechanisms.** [Policy switches](src/rules.py) implement the A and B controls, three aging constants and X1–X5 without the ordinary contention cap. The complete grid includes 6,560 main runs and 1,600 cap checks. In Table 7, the percentages versus H0 and B1 refer to all jobs. The comparison with B2 refers to providers.
+- **Mixed queues.** Panel A of Table 8 uses 73 jobs. Panels B and C use 146 submissions with distinct predictor states. C/S times measure jobs in the original non-provider group, even under full sharing. The separate sensitivity run produces 7,060 mixed-queue evaluation records from 6,460 simulations by reusing H0, H100 and B1 runs across masks. The original 6,730-run grid also includes 270 single-project controls. The 780 additional lighter-load simulations are counted separately.
+- **Timing.** Local controller and predictor times depend on the machine, Python runtime and instrumentation. The serial benchmark verifies block counts against [the measured reference](expected/serial_timing.csv). Run it on an otherwise idle machine for timing comparisons.
+
+## Reproduce Table 3
+
+```sh
+python reproduce.py --experiment prediction
+```
 
 The script checks the timing file hashes, recomputes all predictions and compares the results with the manuscript at two decimal places. A mismatch exits with an error. A successful run reports **132 Table 3 values and 33 zero-feedback values**. For Full, the frame NMAE is **3.27%** after two random observations on the development split and **9.81%** after four sequential observations on the test split.
 
@@ -67,7 +106,7 @@ The full run writes five CSV files to `outputs/prediction/`. Repeating a run rep
 | `random_pairs.csv` | Per-pair random errors averaged over draws |
 | `matched.csv` | Development comparison on frames unseen by both feedback orders, as discussed after Table 3 |
 
-The files in [expected/](expected/) contain rounded manuscript values used only for validation. Generated results and local environments are ignored by Git.
+The files in [expected/](expected/) serve as validation references. See the [Mix-10 rounding note](prototype/README.md) for the FP result. Generated results and local environments are ignored by Git.
 
 ## Reproduce Table 5
 

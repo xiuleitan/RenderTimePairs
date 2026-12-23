@@ -1,0 +1,17 @@
+model,scheduler,block_occ_nmae_pct,rem_work_nmae_pct,budget_violation_rate,net_vs_h0_pct,oracle_capture_pct
+NM,Unweighted,31.0593,46.8971,,0.0000,0.0000
+NM,LP-Full,30.7722,42.1085,7.4565,-3.6715,0.0000
+FR,Unweighted,31.5539,35.4995,,-0.5320,-48.8975
+FR,LP-Full,31.5167,35.3969,8.4124,-0.8445,-5.7855
+HK,Unweighted,16.9003,34.1053,,1.1236,4.1074
+HK,LP-Full,15.6579,31.9578,9.0485,2.4811,61.1291
+GR,Unweighted,14.3724,31.9110,,1.9192,-4.6963
+GR,LP-Full,14.3066,30.1155,2.6707,3.5363,56.6985
+TL,Unweighted,15.2865,32.0958,,1.6012,-9.5071
+TL,LP-Full,15.2095,30.3560,2.4931,3.5791,56.9423
+Simplified,Unweighted,9.2149,32.0405,,3.2583,25.8479
+Simplified,LP-Full,9.1184,29.6837,2.6616,5.2617,81.8122
+Full,Unweighted,8.8946,31.8127,,3.3050,25.6314
+Full,LP-Full,8.9411,29.2453,2.8169,5.2379,80.9054
+Oracle-V,Unweighted,0.8615,2.6295,,7.5637,100.0000
+Oracle-V,LP-Full,0.8532,2.3326,0.2033,6.7936,100.0000

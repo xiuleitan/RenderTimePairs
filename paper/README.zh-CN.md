@@ -1,10 +1,10 @@
 # 跨版本耗时预测与有限优先调度
 
-[English](README.md) · [数据集](../README.zh-CN.md) · [表 3 预测](#复现表-3) · [表 5 调度](#复现表-5) · [调度器](src/scheduler.py) · [模拟器](src/simulator.py)
+[English](README.md) · [数据集](../README.zh-CN.md) · [复现实验](#复现实验) · [预测器](src/predictor.py) · [调度器](src/scheduler.py) · [五节点记录](prototype/README.zh-CN.md)
 
-本目录对应论文 *Limited-Priority Scheduling with Cross-Revision Runtime Prediction for Shared GPU Rendering Clusters* 第 7.2 节的离线预测实验和第 7.4 节的半数共享调度实验。复现只需仓库中的计时表和普通 CPU，无需下载图片、安装 Blender 或配置 GPU。
+本目录提供论文 *Limited-Priority Scheduling with Cross-Revision Runtime Prediction for Shared GPU Rendering Clusters* 的算法实现、复现实验和五节点原型测量记录。使用 CPU 即可从仓库中的 CSV 重算预测与仿真结果、核验真机记录。无需安装 Blender 或下载图片。
 
-## 复现表 3
+## 安装环境
 
 克隆仓库或解压 [GitHub ZIP](https://github.com/xiuleitan/RenderTimePairs/archive/refs/heads/main.zip) 后，在仓库根目录使用 Python 3.12 运行以下命令。
 
@@ -13,10 +13,49 @@ cd paper
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-python reproduce.py --experiment prediction
 ```
 
 Windows 用户可以在 PowerShell 中使用 `py -3.12 -m venv .venv` 创建环境，再运行 `.venv\Scripts\Activate.ps1` 激活。唯一的外部依赖是 NumPy 2.3.5，安装后可离线复现。
+
+## 复现实验
+
+在 `paper/` 目录下运行 `python reproduce.py --experiment NAME`，把 `NAME` 换成下表中的实验名，即可单独运行。以下命令会运行全部实验及扩展检查。`--workers` 指定并行回放独立队列的 CPU 进程数，默认使用一个进程。
+
+```sh
+python reproduce.py --all --workers 4
+```
+
+快速检查可运行 `python reproduce.py --all --quick --workers 2`。快速模式减少抽样和队列数量，跳过全量随机实验的数值对照，仍会核验全部四轮真机记录。完整结果写入 `outputs/NAME/`，与快速检查的输出分开。重复运行会更新该实验生成的文件。
+
+| 论文位置 | 实验名 | 主要输出 |
+| --- | --- | --- |
+| 表 1、图 1–2 | [dataset](experiments/dataset.py) | `table1.csv`、`job_minutes.csv`、`shared_means.csv`、`figure1.svg`、`figure2.svg` |
+| 表 3 | [prediction](experiments/prediction.py) | `table3.csv`、`zero_feedback.csv`、`matched.csv` |
+| 图 4 | [bridge](experiments/bridge.py) | `figure4.svg`、`figure4.csv`、`bridge_contrasts.csv` |
+| 表 4 | [coverage](experiments/coverage.py) | `table4a.csv`、`table4b.csv`、`coverage_runs.csv` |
+| 表 5 | [scheduling](experiments/scheduling.py) | `table5.csv`、`pooled.csv`、`example_blocks.csv` |
+| 表 6、图 5 | [individual](experiments/individual.py) | `table6a.csv`、`table6b.csv`、`individual_runs.csv`、`figure5.svg` |
+| 表 7、图 6 | [ablation](experiments/ablation.py) | `table7.csv`、`contrasts.csv`、`ablation_runs.csv`、`figure6.svg` |
+| 表 8、图 7 | [scalability](experiments/scalability.py) | `table8a.csv`、`table8b.csv`、`table8c.csv`、`scaling.csv`、`figure7.svg` |
+| 第 7.7 节扩展负载实验 | [sensitivity](experiments/sensitivity.py) | `sensitivity_runs.csv`、`sensitivity.csv`、`sensitivity_paired.csv` |
+| 第 7.3、7.7 节计时 | [timing](experiments/timing.py) | `timing.csv`、`timing_predictors.csv` |
+| 表 9 | [prototype](experiments/prototype.py) | `table9.csv`、`calibrated.csv`，详见[五节点测量说明](prototype/README.zh-CN.md) |
+
+表 2 汇总上述实验脚本采用的设置。图 3 是调度架构示意图。数据图由重算结果生成可编辑的 SVG，具体字形取决于本机安装的字体。
+
+### 如何核对各组结果
+
+- **预测与调度**。图 4 固定提供者的优先资格，对比 8 种预测方法。仅在明确选择 Oracle-V 对照时读取提供者未来的渲染调用耗时。启动和其他开销仍在线估计。剩余工作量误差只统计有多个候选作业的竞争时刻。配对自助抽样将同一名单、同一共享分配的两档负载视为一组。
+- **个体回报**。固定其他作业的选择，对 35 个提供者分别在两档负载下改变一个作业的历史与优先资格。比较它隐藏历史、只共享不获优先和共享并获优先的完成时间。绝对差不超过 0.01 分钟算持平。每个受损作业的补偿最多计入其因共享增加的时间。
+- **机制与公平对照**。[策略开关](src/rules.py)对应 A、B 各项对照、三档老化时间常数，以及移除普通分块竞争上限的 X1–X5。全量包含 6,560 次主对照和 1,600 次上限检查。表 7 中相对 H0 和 B1 的百分比针对全队，相对 B2 的百分比针对提供者。
+- **混合队列**。表 8(a) 使用 73 个作业，(b) 和 (c) 使用 146 次提交，每次提交都有独立的预测器状态。C/S 时间只统计原名单中的非提供者，即使在全共享对照下也保持分组。扩展实验跨名单复用 H0、H100 和 B1 的轨迹，6,460 次混合回放得到 7,060 条评估记录。加上 270 次单工程对照，共计 6,730 次正式回放。另有 780 次较轻负载回放。
+- **运行计时**。本机的预测与调度耗时受硬件、Python 环境和计时代码影响。单进程测试会对照[原始计时记录](expected/serial_timing.csv)中的派发块数。测量延迟时建议避免其他高负载任务。
+
+## 复现表 3
+
+```sh
+python reproduce.py --experiment prediction
+```
 
 脚本先校验计时表，再重新计算预测结果，最后将结果保留两位小数与论文对照。有差异时程序报错退出。全部通过时，程序会报告**表内 132 个数值和零反馈下 33 个数值**均吻合。以 Full 为例，开发集随机观测 2 帧后的逐帧 NMAE 为 **3.27%**，测试集顺序观测 4 帧后为 **9.81%**。
 
@@ -67,7 +106,7 @@ Full 使用 `mode="learned"`，根据派发时保存的偏差和后续反馈更�
 | `random_pairs.csv` | 每个版本对在多次随机抽样上的平均误差 |
 | `matched.csv` | 表 3 后讨论的开发集对照，只在两种顺序均未观测的帧上评估 |
 
-[expected/](expected/) 中的文件保存论文中的参考数值，仅用于运行结束后的核验。Git 忽略自动生成的结果和本地环境。
+[expected/](expected/) 中的文件用于数值核验，FP 实测结果的舍入规则见[五节点说明](prototype/README.zh-CN.md)。Git 忽略自动生成的结果和本地环境。
 
 ## 复现表 5
 

@@ -35,14 +35,14 @@ def queues():
             yield level, name, roster
 
 
-def arrivals(level, name, roster, repeat):
+def arrivals(level, name, roster, repeat, coverage=50):
     """Shuffle job IDs once per roster and repeat, independent of policy and load."""
     project = name.split("_")[0]
     key = f"history-availability-v1|{project}|{name}|{roster[0]['seed']}|{repeat}"
     seed = int(hashlib.sha256(key.encode()).hexdigest()[:16], 16)
     order = [r["job_id"] for r in roster]
     random.Random(seed).shuffle(order)
-    visible = set(order[: len(order) // 2])
+    visible = set(order[: len(order) * coverage // 100])
     return [
         Arrival(r["job_id"], r["pair_id"], float(r[level + "_s"]), r["job_id"] in visible)
         for r in roster

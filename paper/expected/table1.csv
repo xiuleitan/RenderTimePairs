@@ -1,0 +1,10 @@
+split,project,pairs,frames,hours
+development,Charge,29,3167,168.50
+development,Singularity,17,4832,281.75
+development,all,46,7999,450.25
+test,Charge,34,4084,109.57
+test,Singularity,39,10236,899.12
+test,all,73,14320,1008.69
+all,Charge,63,7251,278.07
+all,Singularity,56,15068,1180.86
+all,all,119,22319,1458.94

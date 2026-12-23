@@ -4,9 +4,9 @@
 
 [![Zenodo DOI 10.5281/zenodo.25240203](https://zenodo.org/badge/DOI/10.5281/zenodo.25240203.svg)](https://doi.org/10.5281/zenodo.25240203) [![Data license CC BY 4.0](https://img.shields.io/badge/Data-CC%20BY%204.0-14765f)](LICENSE) [![Citation File Format 1.2.0](https://img.shields.io/badge/Citation-CFF%201.2.0-216493)](CITATION.cff)
 
-**论文代码** · [表 3 预测](paper/README.zh-CN.md#复现表-3) · [表 5 调度](paper/README.zh-CN.md#复现表-5) · [预测器](paper/src/predictor.py) · [调度器](paper/src/scheduler.py) · [模拟器](paper/src/simulator.py)
+**论文代码** · [一键复现与图表索引](paper/README.zh-CN.md) · [预测器](paper/src/predictor.py) · [调度器](paper/src/scheduler.py) · [模拟器](paper/src/simulator.py) · [真机测量](paper/prototype/README.zh-CN.md)
 
-本仓库提供论文 *Limited-Priority Scheduling with Cross-Revision Runtime Prediction for Shared GPU Rendering Clusters* 的跨版本耗时预测、有限优先调度和离散事件模拟器代码。使用普通 CPU 即可运行 11 种预测方法并回放 160 组调度实验。
+本仓库提供论文 *Limited-Priority Scheduling with Cross-Revision Runtime Prediction for Shared GPU Rendering Clusters* 的代码和复现材料。使用 CPU 即可重算预测、调度、机制对照和扩展性实验，生成数据图，并离线核验五节点实测结果。
 
 ![119 对版本、238 次主运行、22,319 条逐帧计时](figures/summary.svg)
 
@@ -108,7 +108,7 @@ Tan, X., Ding, G., Wu, J., & Huang, T. (2026). *RenderTimePairs — Per-Frame Re
 
 每个版本都有独立的 DOI。查找最新版本可使用[所有版本的入口](https://doi.org/10.5281/zenodo.25240202)。
 
-仓库另附两张示例图、Python 示例和论文代码。Zenodo 数据集 DOI 对应上述测量数据与配套材料。数据集不含 Blender 原始场景、完整渲染序列、内部日志或调度实验材料。
+GitHub 仓库另附示例、论文代码和独立的 [Mix-10 实测记录](paper/prototype/README.zh-CN.md)。Zenodo 数据集 DOI 仅对应上面两份归档。数据集不含 Blender 原始场景、完整渲染序列、内部日志或调度实验材料。
 
 ## 许可与署名
 

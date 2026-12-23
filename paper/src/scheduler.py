@@ -9,8 +9,9 @@ from dataclasses import dataclass
 from statistics import fmean
 
 from .baselines import make_model
+from .rules import RULES
 
-POLICIES = ("H0-SRPT", "H1", "FP", "LP-Orig", "LP-Full")
+POLICIES = tuple(RULES)
 
 
 @dataclass(frozen=True)
@@ -20,6 +21,7 @@ class Config:
     gpus: int = 5
     waves: int = 4
     overhead_fraction: float = 0.1
+    scale_proxy: bool = False  # Section 7.7 uses four waves per GPU
 
     def __post_init__(self):
         if self.policy not in POLICIES:
@@ -150,11 +152,18 @@ class _Plan:
 class _Job:
     """One predictor and its online estimates, independent for each submission."""
 
-    def __init__(self, config, frames, prior, history):
+    def __init__(self, config, frames, prior, history, arrival_s, reward, predictor):
         self.config = config
         self.remaining = list(frames)
         self.provider = bool(history)
-        self.model = make_model("Full" if history else "NM", history, frames, prior.render_s)
+        self.arrival_s = arrival_s
+        self.reward = self.provider and reward
+        self.model = (
+            predictor
+            if predictor is not None
+            else make_model("Full" if history else "NM", history, frames, prior.render_s)
+        )
+        self.cache = None
         self.extra_s = prior.extra_s
         self.extra_sum = 0.0
         self.reports = 0
@@ -164,7 +173,8 @@ class _Job:
         self.started = False
         self.guarded = False
         self.tail = False
-        self.proxy_size = max(2, math.ceil(len(frames) / 20))
+        denominator = config.gpus * config.waves if config.scale_proxy else 20
+        self.proxy_size = max(2, math.ceil(len(frames) / denominator))
         work = math.fsum(self._walls(frames))
         self.target_body = min(
             work / config.gpus, max(work / (config.gpus * config.waves), self.amortization())
@@ -185,10 +195,13 @@ class _Job:
         return max(0.0, setup + work - (now - block.last_progress_s))
 
     def estimate(self, ready):
-        walls = self._walls(self.remaining)
-        body = math.fsum(walls)
+        # Unassigned forecasts change only on feedback or a dispatch for this job.
+        if self.cache is None:
+            walls = self._walls(self.remaining)
+            setup = proxy_blocks(self.remaining, self.proxy_size) * self.setup_s
+            self.cache = (walls, math.fsum(walls), setup)
+        walls, body, setup = self.cache
         active = math.fsum(ready[gpu] for gpu in self.active)
-        setup = proxy_blocks(self.remaining, self.proxy_size) * self.setup_s
         return _Estimate(walls, body, body + active + setup)
 
     def plan(self, estimate, ready, peers):
@@ -211,7 +224,8 @@ class _Job:
 
     def commit(self, gpu, now, plan, count):
         frames = tuple(self.remaining[:count])
-        tickets = self.model.snapshot(frames) if self.provider else {}
+        tickets = self.model.snapshot(frames) if hasattr(self.model, "snapshot") else {}
+        self.cache = None
         self.active[gpu] = _Active(frames, tickets, now)
         self.started = True
         self.tail = plan.tail
@@ -228,6 +242,7 @@ class _Job:
             and math.isfinite(now + wall_s + preparation_s)
         ):
             raise ValueError("Invalid timing observation")
+        self.cache = None
         self.reports += 1
         self.extra_sum += wall_s - render_s
         self.extra_s = self.extra_sum / self.reports
@@ -241,7 +256,7 @@ class _Job:
                     block.preparation_s + max(0.0, block.first_render_s - render_s)
                 )
                 self.setup_s = fmean(self.setup_samples)
-            if self.provider:
+            if block.tickets:
                 self.model.observe({frame: render_s}, saved_predictions=block.tickets)
             else:
                 self.model.observe({frame: render_s})
@@ -259,11 +274,15 @@ class Scheduler:
 
     def __init__(self, config=None):
         self.config = Config() if config is None else config
+        self.rule = RULES[self.config.policy]
+        self.last_estimates = {}
         self.jobs = {}
         self.owners = {}
         self.reserved = None
 
-    def submit(self, job_id, frames, prior, history=None):
+    def submit(
+        self, job_id, frames, prior, history=None, *, arrival_s=0.0, reward=True, predictor=None
+    ):
         frames = tuple(frames)
         if (
             not isinstance(job_id, str)
@@ -274,9 +293,12 @@ class Scheduler:
             or tuple(sorted(set(frames))) != frames
         ):
             raise ValueError("Job IDs must be unique and frames strictly increasing")
-        if self.config.policy == "H0-SRPT":
+        if self.rule.history == "none":
+            predictor = None
             history = None
-        self.jobs[job_id] = _Job(self.config, frames, prior, history or {})
+        self.jobs[job_id] = _Job(
+            self.config, frames, prior, history or {}, arrival_s, reward, predictor
+        )
 
     def complete(self, gpu, now, frame, render_s, wall_s, preparation_s=0.0):
         if gpu not in self.owners:
@@ -304,17 +326,24 @@ class Scheduler:
             ready[g] = jobs[name].ready(jobs[name].active[g], now)
         estimates = {j: jobs[j].estimate(ready) for j in eligible}
         remaining = {j: e.remaining for j, e in estimates.items()}
-        policy = self.config.policy
-        weight = 1.0 if policy in ("H0-SRPT", "H1") else self.config.weight
+        self.last_estimates = remaining
+        rule = self.rule
+        weight = self.config.weight if rule.weighted else 1.0
         base = min(eligible, key=remaining.get)
-        proposed = min(
-            eligible, key=lambda j: remaining[j] / weight if jobs[j].provider else remaining[j]
-        )
+
+        def score(j):
+            job = jobs[j]
+            value = remaining[j] / weight if job.reward else remaining[j]
+            if rule.aging_s and not job.started:
+                value /= 1 + (now - job.arrival_s) / rule.aging_s
+            return value
+
+        proposed = min(eligible, key=score)
         budget = remaining[base] / self.config.gpus
 
         def preview(j):
             peers = [v for k, v in remaining.items() if k != j]
-            return jobs[j].plan(estimates[j], ready, peers)
+            return jobs[j].plan(estimates[j], ready, peers if rule.cap else [])
 
         next_reservation = None
         if self.reserved is not None:
@@ -322,15 +351,12 @@ class Scheduler:
             plan = preview(winner)
             count = plan.ordinary
             reason = "reserved_first_service"
-            if not jobs[winner].provider and not jobs[winner].reports:
-                count = min(legal_lengths(plan.segment, plan.ordinary))
-                jobs[winner].guarded = True
         else:
             winner = proposed
             plan = preview(winner)
             count = plan.ordinary
             reason = "same_winner" if base == proposed else "fixed_overtake"
-            if proposed != base and policy in ("LP-Orig", "LP-Full"):
+            if proposed != base and rule.budget:
                 count = plan.affordable(budget)
                 if not count:
                     winner = base
@@ -339,9 +365,14 @@ class Scheduler:
                     reason = "yield"
                 else:
                     reason = "full_overtake" if count == plan.ordinary else "short_overtake"
-                    if policy == "LP-Full" and not jobs[base].started:
-                        next_reservation = base
+            if winner != base and rule.reserve and not jobs[base].started:
+                next_reservation = base
 
+        cold = not jobs[winner].provider and not jobs[winner].started
+        probe = rule.short == "all" or (rule.short == "reservation" and self.reserved is not None)
+        if cold and probe:
+            count = min(legal_lengths(plan.segment, plan.ordinary))
+            jobs[winner].guarded = rule.guard
         frames = jobs[winner].commit(gpu, now, plan, count)
         self.owners[gpu] = winner
         self.reserved = next_reservation

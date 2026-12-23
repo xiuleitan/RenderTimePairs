@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from itertools import count
 from statistics import fmean, median
 
+from .baselines import make_model
 from .data import ROOT, cold_start_priors, load_pairs, rows, verify_inputs
 from .scheduler import Config, Dispatch, Prior, Scheduler
 
@@ -28,7 +29,16 @@ class Trace:
     premium_s: float
     body: dict[int, tuple[float, float]]  # Frame -> (render, wall) seconds, excluding startup
 
+    node_factors: tuple[float, ...] = ()
+    release_s: float = 0.0
+
     def __post_init__(self):
+        if (
+            not math.isfinite(self.release_s)
+            or self.release_s < 0
+            or any(not math.isfinite(v) or v <= 0 for v in self.node_factors)
+        ):
+            raise ValueError("Invalid node speed factors or post-render delay")
         if not self.requested or set(self.body) != set(self.requested):
             raise ValueError("Private timing labels must cover the request")
         if (
@@ -134,7 +144,29 @@ def _summary(arrival, blocks, requested):
     return JobResult(arrival, first, end, math.fsum(gaps), math.fsum(b.busy_s for b in blocks))
 
 
-def simulate(traces, arrivals, config=None):
+class _Oracle:
+    """Offline Fig. 4 control with perfect provider body render times only."""
+
+    def __init__(self, body):
+        self.render = {f: t[0] for f, t in body.items()}
+
+    def predict(self, frames):
+        return {f: self.render[f] for f in frames}
+
+    def observe(self, completed):
+        pass
+
+
+def simulate(
+    traces,
+    arrivals,
+    config=None,
+    *,
+    no_reward=(),
+    provider_model="Full",
+    estimates=None,
+    scheduler_factory=Scheduler,
+):
     """Run one queue. Each submission gets a new predictor, even for repeated pairs.
 
     Simultaneous events follow insertion order within each phase. First process
@@ -154,7 +186,7 @@ def simulate(traces, arrivals, config=None):
     ):
         raise ValueError("Invalid arrival")
 
-    scheduler = Scheduler(config)
+    scheduler = scheduler_factory(config)
     events = []
     serial = count()
     idle = set(range(config.gpus))
@@ -166,6 +198,11 @@ def simulate(traces, arrivals, config=None):
         trace = traces[by_id[dispatch.job_id].pair_id]
         frame = dispatch.frames[index]
         render, wall = trace.body[frame]
+        if trace.node_factors:
+            if len(trace.node_factors) != config.gpus:
+                raise ValueError("One node factor is required per GPU")
+            render *= trace.node_factors[dispatch.gpu]
+            wall *= trace.node_factors[dispatch.gpu]
         if index == 0:
             start += trace.preparation_s
             render += trace.premium_s
@@ -180,6 +217,10 @@ def simulate(traces, arrivals, config=None):
         while events and events[0][0] == now:
             _, _, d, index, render, wall = heapq.heappop(events)
             trace = traces[by_id[d.job_id].pair_id]
+            if index is None:
+                finished[d] = now
+                idle.add(d.gpu)
+                continue
             scheduler.complete(
                 d.gpu,
                 now,
@@ -190,15 +231,34 @@ def simulate(traces, arrivals, config=None):
             )
             if index + 1 < len(d.frames):
                 schedule(d, index + 1, now)
+            elif trace.release_s:
+                # The last frame has been reported. The GPU remains occupied
+                # until the process exits and its outputs have been checked.
+                heapq.heappush(events, (now + trace.release_s, next(serial), d, None, None, None))
             else:
                 finished[d] = now
                 idle.add(d.gpu)
         while cursor < len(arrivals) and arrivals[cursor].time_s == now:
             a = arrivals[cursor]
             trace = traces[a.pair_id]
-            visible = a.share and config.policy != "H0-SRPT"
+            mode = scheduler.rule.history
+            visible = mode == "all" or (a.share and mode != "none")
+            predictor = None
+            if visible and provider_model != "Full":
+                if provider_model == "Oracle-V":
+                    predictor = _Oracle(trace.body)
+                else:
+                    predictor = make_model(
+                        provider_model, trace.history, trace.requested, trace.prior.render_s
+                    )
             scheduler.submit(
-                a.job_id, trace.requested, trace.prior, trace.history if visible else None
+                a.job_id,
+                trace.requested,
+                trace.prior,
+                trace.history if visible else None,
+                arrival_s=a.time_s,
+                reward=a.job_id not in no_reward,
+                predictor=predictor,
             )
             cursor += 1
         for gpu in sorted(idle):
@@ -206,6 +266,8 @@ def simulate(traces, arrivals, config=None):
             if d is None:
                 break
             idle.remove(gpu)
+            if estimates is not None:
+                estimates.append(scheduler.last_estimates.copy())
             dispatches.append(d)
             schedule(d, 0, now)
 
