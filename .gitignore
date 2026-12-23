@@ -3,6 +3,7 @@
 /local-only/
 /samples/
 /outputs/
+/aligned.csv
 *.log
 .env
 .env.*

@@ -1,6 +1,8 @@
 # RenderTimePairs
 
-[English](README.md) · [下载 ZIP](https://github.com/xiuleitan/RenderTimePairs/archive/refs/heads/main.zip) · [逐帧计时](frames.csv) · [Python 示例](examples/compare.py)
+[English](README.md) · [下载 ZIP](https://github.com/xiuleitan/RenderTimePairs/archive/refs/heads/main.zip) · [逐帧计时](frames.csv) · [Python 示例](examples/compare.py) · [数据字典（英文）](DATA_DICTIONARY.md) · [引用](#引用)
+
+[![Data license CC BY 4.0](https://img.shields.io/badge/Data-CC%20BY%204.0-14765f)](LICENSE) [![Citation File Format 1.2.0](https://img.shields.io/badge/Citation-CFF%201.2.0-216493)](CITATION.cff)
 
 ![119 对版本、238 次主运行、22,319 条逐帧计时](figures/summary.svg)
 
@@ -38,7 +40,7 @@ python3 examples/compare.py S-D08 --metric render_call_s
 python3 examples/compare.py S-D17 --csv > aligned.csv
 ```
 
-第一条命令按版本比较逐帧墙钟时间，第二条比较渲染调用时间，第三条按帧号导出新旧版对照表，缺失的一侧留空。运行 `python3 examples/plot_examples.py` 可重建上方曲线图。校验四份 CSV 时，macOS 使用 `shasum -a 256 -c SHA256SUMS`，Linux 使用 `sha256sum -c SHA256SUMS`。校验值见 [SHA256SUMS](SHA256SUMS)。
+生成的 `aligned.csv` 已在 Git 中忽略。第一条命令按版本比较逐帧墙钟时间，第二条比较渲染调用时间，第三条按帧号导出新旧版对照表，缺失的一侧留空。运行 `python3 examples/plot_examples.py` 可重建上方曲线图。校验四份 CSV 时，macOS 使用 `shasum -a 256 -c SHA256SUMS`，Linux 使用 `sha256sum -c SHA256SUMS`。校验值见 [SHA256SUMS](SHA256SUMS)。
 
 ## 帧号怎样对应
 
@@ -59,7 +61,7 @@ python3 examples/compare.py S-D17 --csv > aligned.csv
 | `preparation_s` | 从监控程序记录的运行开始到首帧开始的时间，已含场景加载时间 `load_s` |
 | `blender_process_wall_s` 和 `job_wall_s` | 分别为 Blender 进程和整次采集运行的墙钟时间 |
 
-时间单位为秒。执行顺序从 0 开始。首帧计时保留原值。238 次主运行的 `frame_wall_s` 累计约 **1,455.71 小时**，不含帧计时之外的准备、验收、传输和排队时间。
+时间单位为秒。执行顺序从 0 开始。首帧计时保留原值。238 次主运行的 `frame_wall_s` 累计约 **1,455.71 小时**，不含帧计时之外的准备、验收、传输和排队时间。若统计 238 次完整采集运行的墙钟总时长，按 `runs.csv` 中的 `job_wall_s` 求和，得到 **1,458.94 小时**。
 
 [运行表](runs.csv)还记录采样设置、通过校验的图像数量和告警标记。`frames_jsonl_sha256` 标识每次运行的原始计时文件。原采集保留了资源和图层差异，图像通过解码检查仍可能存在资产缺失或暗场。
 
@@ -83,8 +85,29 @@ python3 examples/compare.py S-D17 --csv > aligned.csv
 - **样本关系。** 开发和测试镜头不重叠，但可能共享序列、资产和依赖。同次运行的逐帧记录存在相关性。
 - **在线回放。** 策略只读取新版帧清单、协议允许的参考历史和已经完成的新版反馈。未执行帧的真实时间及修改标签不提供给在线决策。复现队列实验还需作业到达流、调度策略和模拟器配置。
 
-## 来源和署名
+## 引用
 
-这些计时来自历史制作版本的实际渲染。上面的两张 JPEG 是 *Charge* 镜头 `070_0080` 第 101 帧的随附预览，已移除文件内部元数据。完整图库、场景文件与内部日志单独保存。
+Tan, X., Ding, G., Wu, J., & Huang, T. *RenderTimePairs: Per-Frame Rendering Times Across Blender Shot Revisions* [Data set]. [GitHub](https://github.com/xiuleitan/RenderTimePairs).
 
-*Charge* 和 *Singularity* 由 Blender Studio 制作，(CC) Blender Foundation | [studio.blender.org](https://studio.blender.org/)。原作使用条件见 [Blender Studio 复用说明](https://studio.blender.org/remixing/) 和 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。上述署名适用于原作素材，计时数据的许可尚未单独指定。
+[CITATION.cff](CITATION.cff) 中列出了作者和数据集名称。引用 GitHub 版本时，建议注明实际使用的提交号，方便他人获取相同的文件。
+
+## Zenodo 归档
+
+Zenodo 记录正在准备中。两个压缩包可分别使用。
+
+| 文件 | 内容 |
+| --- | --- |
+| `RenderTimePairs.zip` | 与本仓库一致的四份 CSV、英文使用说明及文件校验清单。分析耗时只需这一包。 |
+| `RenderTimePairs-images.zip` | 可选配图，每次运行各一张，共 238 张，另附帧索引、来源署名与文件校验清单。 |
+
+仓库另附两张示例图和 Python 示例。数据集不含 Blender 原始场景、完整渲染序列、内部日志或调度实验材料。
+
+## 许可与署名
+
+四份 CSV、原创说明文档与统计图采用[知识共享署名 4.0 国际许可协议（CC BY 4.0）](LICENSE)。可以分享、改编和商用。使用时请注明创作者，附上[许可链接](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)，说明所做的修改，并保留适用的权利声明。此数据许可不涵盖 Python 示例与第三方材料。
+
+### Blender Studio 原作
+
+*Charge* 和 *Singularity* 由 Blender Studio 制作，(CC) Blender Foundation | [studio.blender.org](https://studio.blender.org/)。
+
+两张 JPEG 由《Charge》镜头 `070_0080` 的两个历史版本渲染得到，均为第 101 帧，已移除文件内嵌元数据。原作素材与衍生图像适用各自的许可条款，详见 [Blender Studio 复用说明](https://studio.blender.org/remixing/)和 [Singularity 许可说明](https://studio.blender.org/projects/singularity/pages/licensing/)。标识、商标及其他第三方材料可能另有使用条件。

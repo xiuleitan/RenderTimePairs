@@ -1,6 +1,8 @@
 # RenderTimePairs
 
-[中文说明](README.zh-CN.md) · [Download ZIP](https://github.com/xiuleitan/RenderTimePairs/archive/refs/heads/main.zip) · [Frame timings](frames.csv) · [Python example](examples/compare.py)
+[中文说明](README.zh-CN.md) · [Download ZIP](https://github.com/xiuleitan/RenderTimePairs/archive/refs/heads/main.zip) · [Frame timings](frames.csv) · [Python example](examples/compare.py) · [Data dictionary](DATA_DICTIONARY.md) · [Cite](#citation)
+
+[![Data license CC BY 4.0](https://img.shields.io/badge/Data-CC%20BY%204.0-14765f)](LICENSE) [![Citation File Format 1.2.0](https://img.shields.io/badge/Citation-CFF%201.2.0-216493)](CITATION.cff)
 
 ![119 revision pairs, 238 runs, 22,319 frame measurements](figures/summary.svg)
 
@@ -38,7 +40,7 @@ python3 examples/compare.py S-D08 --metric render_call_s
 python3 examples/compare.py S-D17 --csv > aligned.csv
 ```
 
-The last command aligns the two runs by frame number and leaves unmatched measurements blank. To reproduce the chart, run `python3 examples/plot_examples.py`. To check the four CSV files against [SHA256SUMS](SHA256SUMS), run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux.
+The generated `aligned.csv` is ignored by Git. The last command aligns the two runs by frame number and leaves unmatched measurements blank. To reproduce the chart, run `python3 examples/plot_examples.py`. To check the four CSV files against [SHA256SUMS](SHA256SUMS), run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux.
 
 ## Matching frames
 
@@ -59,7 +61,7 @@ For comparisons on common non-first frames, exclude the first frame of each proc
 | `preparation_s` | Interval from the run supervisor's recorded start to the first frame's start, including `load_s` for scene loading |
 | `blender_process_wall_s` and `job_wall_s` | Duration of the Blender process and the overall collection run, respectively |
 
-All durations are in seconds. Frame order starts at zero. The raw traces preserve first-frame costs. The sum of `frame_wall_s` is about **1,455.71 hours** across the 238 runs. It excludes preparation, validation, transfers and queueing outside individual frame measurements.
+All durations are in seconds. Frame order starts at zero. The raw traces preserve first-frame costs. The sum of `frame_wall_s` is about **1,455.71 hours** across the 238 runs. It excludes preparation, validation, transfers and queueing outside individual frame measurements. For the total duration of the 238 collection runs, sum `job_wall_s` in `runs.csv` instead (**1,458.94 hours**).
 
 The [run table](runs.csv) also reports the configured sample setting, validated image count and a warning flag. `frames_jsonl_sha256` identifies the source timing file for a run. Collection warnings can reflect resource or layer differences. A decodable image can still contain missing assets or dark regions.
 
@@ -83,8 +85,29 @@ In the scheduling approximation, let `C[i]` be the measured `render_call_s` at p
 - **Independence.** Development and test shots are disjoint. Sequences, assets and dependencies may be shared. Frames from the same run are correlated.
 - **Online replay.** Expose only the target frame list, permitted reference history and target feedback available after completion. Keep unobserved target times and source-change annotations out of the online policy. Job arrivals, scheduling policies and simulator settings are separate inputs to a queueing experiment.
 
-## Sources and credits
+## Citation
 
-The team measured these traces by rendering historical source revisions. The two example JPEGs show frame 101 of *Charge* shot `070_0080`. They come from the measured runs, with embedded file metadata removed. The complete image collection, scene files and internal logs are separate from this repository.
+Tan, X., Ding, G., Wu, J., & Huang, T. *RenderTimePairs: Per-Frame Rendering Times Across Blender Shot Revisions* [Data set]. [GitHub](https://github.com/xiuleitan/RenderTimePairs).
 
-*Charge* and *Singularity* — Blender Studio, (CC) Blender Foundation | [studio.blender.org](https://studio.blender.org/). See [Blender Studio’s reuse guidance](https://studio.blender.org/remixing/) and the [CC BY 4.0 terms](https://creativecommons.org/licenses/by/4.0/) for the source artwork. This credit concerns the artwork. The timing data have no separate license assigned yet.
+Use [CITATION.cff](CITATION.cff) for the author list and dataset title. When citing the GitHub copy, include the exact commit you used so others can retrieve the same files.
+
+## Zenodo archive
+
+The Zenodo deposit is in preparation. The two archives can be used separately.
+
+| Archive | Contents |
+| --- | --- |
+| `RenderTimePairs.zip` | The same four CSV files as this repository, an English guide and file checksums. This is enough for timing analysis. |
+| `RenderTimePairs-images.zip` | Optional images, one per run (238 in total), with a frame index, attribution and file checksums. |
+
+The repository includes two sample images and Python examples. The original Blender scenes, full rendered sequences, private logs and scheduling experiments are outside the scope of this dataset.
+
+## License and attribution
+
+The four CSV files, original documentation and charts are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE). You may share and adapt this material, including for commercial use. Credit the creators, link to the [license](https://creativecommons.org/licenses/by/4.0/), indicate changes and retain applicable notices. This data license does not cover the Python examples or third-party material.
+
+### Blender Studio artwork
+
+*Charge* and *Singularity* — Blender Studio, (CC) Blender Foundation | [studio.blender.org](https://studio.blender.org/).
+
+The two JPEGs show frame 101 of *Charge* shot `070_0080`, rendered from historical revisions with embedded metadata removed. Source artwork and derived images remain subject to the applicable asset notices. See [Blender Studio’s reuse guidance](https://studio.blender.org/remixing/) and the [Singularity license](https://studio.blender.org/projects/singularity/pages/licensing/). Logos, trademarks and other third-party material may have separate terms.
