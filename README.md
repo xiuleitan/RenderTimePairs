@@ -1,8 +1,8 @@
 # RenderTimePairs
 
-[中文说明](README.zh-CN.md) · [Download ZIP](https://github.com/xiuleitan/RenderTimePairs/archive/refs/heads/main.zip) · [Frame timings](frames.csv) · [Python example](examples/compare.py) · [Data dictionary](DATA_DICTIONARY.md) · [Cite](#citation)
+[中文说明](README.zh-CN.md) · [Zenodo dataset](https://doi.org/10.5281/zenodo.25240203) · [Download repository ZIP](https://github.com/xiuleitan/RenderTimePairs/archive/refs/heads/main.zip) · [Frame timings](frames.csv) · [Python example](examples/compare.py) · [Data dictionary](DATA_DICTIONARY.md) · [Cite](#citation)
 
-[![Data license CC BY 4.0](https://img.shields.io/badge/Data-CC%20BY%204.0-14765f)](LICENSE) [![Citation File Format 1.2.0](https://img.shields.io/badge/Citation-CFF%201.2.0-216493)](CITATION.cff)
+[![Zenodo DOI 10.5281/zenodo.25240203](https://zenodo.org/badge/DOI/10.5281/zenodo.25240203.svg)](https://doi.org/10.5281/zenodo.25240203) [![Data license CC BY 4.0](https://img.shields.io/badge/Data-CC%20BY%204.0-14765f)](LICENSE) [![Citation File Format 1.2.0](https://img.shields.io/badge/Citation-CFF%201.2.0-216493)](CITATION.cff)
 
 ![119 revision pairs, 238 runs, 22,319 frame measurements](figures/summary.svg)
 
@@ -87,18 +87,22 @@ In the scheduling approximation, let `C[i]` be the measured `render_call_s` at p
 
 ## Citation
 
-Tan, X., Ding, G., Wu, J., & Huang, T. *RenderTimePairs: Per-Frame Rendering Times Across Blender Shot Revisions* [Data set]. [GitHub](https://github.com/xiuleitan/RenderTimePairs).
+Tan, X., Ding, G., Wu, J., & Huang, T. (2026). *RenderTimePairs — Per-Frame Rendering Times Across Blender Shot Revisions* (Version 1.0.0) [Data set]. Zenodo. [https://doi.org/10.5281/zenodo.25240203](https://doi.org/10.5281/zenodo.25240203)
 
-Use [CITATION.cff](CITATION.cff) for the author list and dataset title. When citing the GitHub copy, include the exact commit you used so others can retrieve the same files.
+[Export BibTeX](https://zenodo.org/records/25240203/export/bibtex) · [GitHub citation file](CITATION.cff)
+
+Cite the version DOI above when using these measurements. If you also use the example scripts, include the Git commit you ran.
 
 ## Zenodo archive
 
-The Zenodo deposit is in preparation. The two archives can be used separately.
+[Version 1.0.0 on Zenodo](https://zenodo.org/records/25240203) was published on December 15, 2026. Only the first download is needed for timing analysis.
 
 | Archive | Contents |
 | --- | --- |
-| `RenderTimePairs.zip` | The same four CSV files as this repository, an English guide and file checksums. This is enough for timing analysis. |
-| `RenderTimePairs-images.zip` | Optional images, one per run (238 in total), with a frame index, attribution and file checksums. |
+| [RenderTimePairs.zip](https://zenodo.org/records/25240203/files/RenderTimePairs.zip?download=1) | Four CSV files, an English guide and checksums. The CSV files are byte-for-byte identical to those in this repository. |
+| [RenderTimePairs-images.zip](https://zenodo.org/records/25240203/files/RenderTimePairs-images.zip?download=1) | Optional images, one per run (238 in total), with a frame index, attribution and checksums. |
+
+Each version has its own DOI. To find the latest release, follow the [all-versions DOI](https://doi.org/10.5281/zenodo.25240202).
 
 The repository includes two sample images and Python examples. The original Blender scenes, full rendered sequences, private logs and scheduling experiments are outside the scope of this dataset.
 

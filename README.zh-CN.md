@@ -1,8 +1,8 @@
 # RenderTimePairs
 
-[English](README.md) · [下载 ZIP](https://github.com/xiuleitan/RenderTimePairs/archive/refs/heads/main.zip) · [逐帧计时](frames.csv) · [Python 示例](examples/compare.py) · [数据字典（英文）](DATA_DICTIONARY.md) · [引用](#引用)
+[English](README.md) · [Zenodo 数据集](https://doi.org/10.5281/zenodo.25240203) · [下载仓库 ZIP](https://github.com/xiuleitan/RenderTimePairs/archive/refs/heads/main.zip) · [逐帧计时](frames.csv) · [Python 示例](examples/compare.py) · [数据字典（英文）](DATA_DICTIONARY.md) · [引用](#引用)
 
-[![Data license CC BY 4.0](https://img.shields.io/badge/Data-CC%20BY%204.0-14765f)](LICENSE) [![Citation File Format 1.2.0](https://img.shields.io/badge/Citation-CFF%201.2.0-216493)](CITATION.cff)
+[![Zenodo DOI 10.5281/zenodo.25240203](https://zenodo.org/badge/DOI/10.5281/zenodo.25240203.svg)](https://doi.org/10.5281/zenodo.25240203) [![Data license CC BY 4.0](https://img.shields.io/badge/Data-CC%20BY%204.0-14765f)](LICENSE) [![Citation File Format 1.2.0](https://img.shields.io/badge/Citation-CFF%201.2.0-216493)](CITATION.cff)
 
 ![119 对版本、238 次主运行、22,319 条逐帧计时](figures/summary.svg)
 
@@ -87,18 +87,22 @@ python3 examples/compare.py S-D17 --csv > aligned.csv
 
 ## 引用
 
-Tan, X., Ding, G., Wu, J., & Huang, T. *RenderTimePairs: Per-Frame Rendering Times Across Blender Shot Revisions* [Data set]. [GitHub](https://github.com/xiuleitan/RenderTimePairs).
+Tan, X., Ding, G., Wu, J., & Huang, T. (2026). *RenderTimePairs — Per-Frame Rendering Times Across Blender Shot Revisions* (Version 1.0.0) [Data set]. Zenodo. [https://doi.org/10.5281/zenodo.25240203](https://doi.org/10.5281/zenodo.25240203)
 
-[CITATION.cff](CITATION.cff) 中列出了作者和数据集名称。引用 GitHub 版本时，建议注明实际使用的提交号，方便他人获取相同的文件。
+[导出 BibTeX](https://zenodo.org/records/25240203/export/bibtex) · [GitHub 引用文件](CITATION.cff)
+
+复用本版数据时，请引用上面的版本 DOI。若研究还依赖仓库中的示例脚本，建议同时注明所用的 Git 提交号。
 
 ## Zenodo 归档
 
-Zenodo 记录正在准备中。两个压缩包可分别使用。
+[Zenodo 上的 1.0.0 版](https://zenodo.org/records/25240203) 于 2026 年 12 月 15 日发布。分析渲染耗时只需下载第一个文件。
 
 | 文件 | 内容 |
 | --- | --- |
-| `RenderTimePairs.zip` | 与本仓库一致的四份 CSV、英文使用说明及文件校验清单。分析耗时只需这一包。 |
-| `RenderTimePairs-images.zip` | 可选配图，每次运行各一张，共 238 张，另附帧索引、来源署名与文件校验清单。 |
+| [RenderTimePairs.zip](https://zenodo.org/records/25240203/files/RenderTimePairs.zip?download=1) | 四份 CSV、英文说明和校验清单。四份 CSV 与本仓库逐字节一致。 |
+| [RenderTimePairs-images.zip](https://zenodo.org/records/25240203/files/RenderTimePairs-images.zip?download=1) | 可选配图，共 238 张，每次运行各一张。另附帧索引、来源署名与校验清单。 |
+
+每个版本都有独立的 DOI。查找最新版本可使用[所有版本的入口](https://doi.org/10.5281/zenodo.25240202)。
 
 仓库另附两张示例图和 Python 示例。数据集不含 Blender 原始场景、完整渲染序列、内部日志或调度实验材料。
 

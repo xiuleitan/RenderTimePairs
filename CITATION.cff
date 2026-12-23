@@ -1,11 +1,15 @@
 cff-version: 1.2.0
 type: dataset
-title: "RenderTimePairs: Per-Frame Rendering Times Across Blender Shot Revisions"
-message: "Please cite RenderTimePairs if you use these measurements. Include the revision of the dataset you analyzed."
+title: "RenderTimePairs — Per-Frame Rendering Times Across Blender Shot Revisions"
+message: "If you use these measurements, please cite the archived dataset version used in your analysis."
+version: "1.0.0"
+date-released: "2026-12-15"
+doi: "10.5281/zenodo.25240203"
 authors:
   - family-names: Tan
     given-names: Xiulei
     affiliation: Beijing Institute of Technology
+    orcid: "https://orcid.org/0009-0001-7979-1890"
   - family-names: Ding
     given-names: Gangyi
     affiliation: Beijing Institute of Technology
@@ -15,6 +19,7 @@ authors:
   - family-names: Huang
     given-names: Tianyu
     affiliation: Beijing Institute of Technology
+    orcid: "https://orcid.org/0000-0003-2307-2261"
 abstract: >-
   RenderTimePairs contains 22,319 per-frame timing measurements from 238
   rendering runs of 119 shot revision pairs from Blender Studio's Charge
@@ -22,11 +27,14 @@ abstract: >-
   The tables retain frame numbers, startup times, rendering settings, and
   the shot-level development and test splits.
 keywords:
-  - rendering time prediction
-  - animation rendering
-  - GPU scheduling
-  - workload characterization
-  - trace-driven simulation
+  - Animation Rendering
+  - Rendering Time Prediction
+  - Cross-Version Performance Transfer
+  - GPU Scheduling
+  - Online Calibration
+  - Workload Traces
   - Blender
+  - Resource Management
 license: CC-BY-4.0
+repository: "https://zenodo.org/records/25240203"
 url: "https://github.com/xiuleitan/RenderTimePairs"

@@ -1,6 +1,6 @@
 # RenderTimePairs data dictionary
 
-[English overview](README.md) · [中文说明](README.zh-CN.md) · [Dataset citation](CITATION.cff)
+[English overview](README.md) · [中文说明](README.zh-CN.md) · [Dataset citation](CITATION.cff) · [Zenodo v1.0.0](https://doi.org/10.5281/zenodo.25240203)
 
 All four CSV files use UTF-8 and a header row. Read identifiers, revision numbers and shot codes as strings to preserve leading zeros. Durations are in seconds. Boolean values are `True` or `False`.
 
@@ -83,4 +83,4 @@ The 22,319 frame records include 238 process-first frames. For a comparison of o
 
 ## Optional image index
 
-The companion image archive contains its own `samples.csv` and 238 examples. Match a sample to a timing row using `(pair_id, role, revision, frame)`. The sample's `file` is a relative path, `kind` indicates a primary PNG or a preview, and `bytes` and `sha256` describe the distributed copy. The four timing tables are sufficient for timing analysis without downloading the images.
+The [companion image archive](https://zenodo.org/records/25240203/files/RenderTimePairs-images.zip?download=1) contains its own `samples.csv` and 238 examples. Match a sample to a timing row using `(pair_id, role, revision, frame)`. The sample's `file` is a relative path, `kind` indicates a primary PNG or a preview, and `bytes` and `sha256` describe the distributed copy. The four timing tables are sufficient for timing analysis without downloading the images.
