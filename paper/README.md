@@ -1,8 +1,8 @@
-# Cross-revision runtime prediction
+# Cross-revision runtime prediction and limited-priority scheduling
 
-[中文说明](README.zh-CN.md) · [Dataset](../README.md) · [Predictor](src/predictor.py) · [Table 3 reference values](expected/table3.csv)
+[中文说明](README.zh-CN.md) · [Dataset](../README.md) · [Prediction](#reproduce-table-3) · [Scheduling](#reproduce-table-5) · [Scheduler](src/scheduler.py) · [Simulator](src/simulator.py)
 
-This directory contains the offline prediction experiments in Section 7.2 of *Limited-Priority Scheduling with Cross-Revision Runtime Prediction for Shared GPU Rendering Clusters*. It covers Full, Simplified and nine baselines. The experiments run on CPU using the CSV files in this repository. You can skip the image archive, Blender and GPU setup.
+This directory accompanies *Limited-Priority Scheduling with Cross-Revision Runtime Prediction for Shared GPU Rendering Clusters*. It covers offline prediction (Section 7.2) and five-GPU queue replay with partial history sharing (Section 7.4). Both experiments run on CPU using the included timing tables. You can skip the image archive, Blender and GPU setup.
 
 ## Reproduce Table 3
 
@@ -47,7 +47,7 @@ Full uses `mode="learned"`. It fits a regularized amplitude from the deviations 
 
 [Baselines](src/baselines.py) include single-parent hierarchical kriging ([HK](src/kriging.py)), a single-reference TimeLink variant (TL), global ratio calibration (GR), residual interpolation (RI), new-version interpolation (NI), new-version mean (NM), affine calibration (AC), reference frame reuse (FR) and reference mean (PM).
 
-## Protocol and outputs
+## Prediction protocol and outputs
 
 [Data loading](src/data.py) uses `pairs.csv`, `runs.csv` and `frames.csv`. It keeps the published split, reads `render_call_s` and excludes the first frame independently in both revisions. For NI and NM with zero observations, the prior uses development OLD times from the same production, excluding the target sequence. It takes the mean within a shot, the median within each sequence and the median across sequences.
 
@@ -67,8 +67,59 @@ The full run writes five CSV files to `outputs/prediction/`. Repeating a run rep
 | `random_pairs.csv` | Per-pair random errors averaged over draws |
 | `matched.csv` | Development comparison on frames unseen by both feedback orders, as discussed after Table 3 |
 
-The two files in [expected/](expected/) contain rounded manuscript values used only for validation. Generated results and local environments are ignored by Git.
+The files in [expected/](expected/) contain rounded manuscript values used only for validation. Generated results and local environments are ignored by Git.
+
+## Reproduce Table 5
+
+After installing the dependencies above, run either command from `paper/`. The first command runs the full experiment. The second uses the first provider roster of each queue as a smoke test.
+
+```sh
+python reproduce.py --experiment scheduling
+python reproduce.py --experiment scheduling --quick
+```
+
+The [experiment driver](experiments/scheduling.py) uses [73 fixed arrivals](workloads/arrivals.csv) in four rosters, each replayed at low and high load on five simulated GPUs. For each roster and repeat 1–20, it seeds a local Python shuffle with the first 64 bits of the SHA-256 digest of `history-availability-v1|project|roster|seed|repeat`. The first `floor(N/2)` jobs in the permutation share OLD timings. Both loads use the same provider IDs for each repeat.
+
+Each of the 160 queue and provider combinations is replayed under H1 and six priority settings. H0-SRPT hides all history, so its single run per queue serves every repeat. JCT is completion time minus arrival time. We compute percentage reductions within each matched run before averaging across runs.
+
+| Policy | Dispatch rule |
+| --- | --- |
+| H0-SRPT | Estimate remaining GPU work without any OLD history. |
+| H1 | Give providers the Full predictor, keeping all priority weights at one. |
+| FP | Divide providers' estimated remaining work by the priority weight. |
+| LP-Orig | Limit an overtake to the longest legal prefix within the unweighted winner's estimated remaining work divided by the GPU count. Yield if no prefix fits. |
+| LP-Full | Also reserve the next dispatch for a displaced job that has yet to start. Use a short first block for a cold reservation and defer extra GPUs until ordinary feedback arrives when other jobs can run. |
+
+The [scheduler](src/scheduler.py) sees submitted frame IDs, permitted OLD timings, development priors and completed observations. The [discrete-event simulator](src/simulator.py) holds the NEW execution traces. For each block it charges process preparation and one first-call premium, removing that premium from the original trace first. It handles completions before tied arrivals, then dispatches to physically idle GPUs in ascending GPU order. Block forecasts use snapshots saved at dispatch. The block's first frame updates overhead estimates. Subsequent frames also update the runtime predictor.
+
+The full run checks [14 rows of Table 5](expected/table5.csv) and the [reported pooled comparisons](expected/table5_pooled.csv). At weight 2, LP-Full reduces mean JCT relative to H0-SRPT by **5.24%** across the 160 matched runs. Of these, 138 improve mean JCT and 125 also improve provider JCT relative to H1. The quick subset has a different average and writes to `outputs/scheduling_quick/`.
+
+| File under `outputs/scheduling/` | Contents |
+| --- | --- |
+| `table5.csv` | Results by load, policy and weight. P95 is the within-run nearest rank. Stall excludes the wait before first dispatch. |
+| `pooled.csv` | Equal-weight averages over both loads and counts of positive gains |
+| `runs.csv` | 1,120 comparisons with the matched H0 mean, GPU busy time and block count |
+| `jobs.csv` | Per-job arrivals, first dispatch, completion, wait, stall and JCT in seconds |
+| `example_blocks.csv` | Dispatch decisions for Singularity B at high load, repeat 1, LP-Full at weight 2. The budget applies only to overtakes and uses predicted occupancy. |
+
+Provider gain uses H1 as its baseline. For positive provider gains, `gamma` is the total extra JCT of jobs without history divided by the total JCT saved by providers, both relative to H1. The summary reports its median over defined values.
+
+### Replay one queue
+
+Run this example inside `paper/` to inspect a single dispatch and the resulting mean JCT in minutes.
+
+```python
+from experiments.scheduling import arrivals, queues
+from src.scheduler import Config
+from src.simulator import load_traces, simulate
+
+level, name, roster = next(queues())
+batch = arrivals(level, name, roster, repeat=1)
+result = simulate(load_traces(), batch, Config("LP-Full", weight=2, gpus=5))
+print(result.blocks[0].dispatch)
+print(round(result.mean_jct_s / 60, 2))  # 40.34
+```
 
 ## Citation and licensing
 
-Cite [RenderTimePairs v1.0.0](https://doi.org/10.5281/zenodo.25240203) for the measurements and include the Git commit used for the prediction code. The [MIT License](LICENSE) applies to this implementation and its documentation. The [dataset license](../LICENSE) remains CC BY 4.0.
+Cite [RenderTimePairs v1.0.0](https://doi.org/10.5281/zenodo.25240203) for the measurements and include the Git commit used for the paper code. The [MIT License](LICENSE) applies to this implementation and its documentation. The [dataset license](../LICENSE) remains CC BY 4.0.

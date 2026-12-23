@@ -1,4 +1,4 @@
-"""Command-line entry point for RenderTimePairs prediction experiments."""
+"""Command-line entry point for RenderTimePairs prediction and scheduling experiments."""
 
 import argparse
 import os
@@ -6,11 +6,11 @@ import os
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--experiment", choices=["prediction"], default="prediction")
+    parser.add_argument("--experiment", choices=["prediction", "scheduling"], default="prediction")
     parser.add_argument(
         "--quick",
         action="store_true",
-        help="run one random draw per development pair and all prefix tests",
+        help="use one draw per development pair or one provider roster per queue",
     )
     args = parser.parse_args()
     for variable in (
@@ -20,7 +20,10 @@ def main():
         "VECLIB_MAXIMUM_THREADS",
     ):
         os.environ[variable] = "1"
-    from experiments.prediction import run
+    if args.experiment == "scheduling":
+        from experiments.scheduling import run
+    else:
+        from experiments.prediction import run
 
     run(quick=args.quick)
 
