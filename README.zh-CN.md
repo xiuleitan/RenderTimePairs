@@ -4,6 +4,10 @@
 
 [![Zenodo DOI 10.5281/zenodo.25240203](https://zenodo.org/badge/DOI/10.5281/zenodo.25240203.svg)](https://doi.org/10.5281/zenodo.25240203) [![Data license CC BY 4.0](https://img.shields.io/badge/Data-CC%20BY%204.0-14765f)](LICENSE) [![Citation File Format 1.2.0](https://img.shields.io/badge/Citation-CFF%201.2.0-216493)](CITATION.cff)
 
+**论文代码** · [复现表 3](paper/README.zh-CN.md) · [预测算法](paper/src/predictor.py) · [参考结果](paper/expected/table3.csv)
+
+论文 *Limited-Priority Scheduling with Cross-Revision Runtime Prediction for Shared GPU Rendering Clusters* 第 7.2 节的预测实验包含 Full、Simplified 和 9 个对比方法。下载本仓库即可在 CPU 上复现，无需另行下载图片。
+
 ![119 对版本、238 次主运行、22,319 条逐帧计时](figures/summary.svg)
 
 **动画镜头跨版本逐帧渲染耗时数据集**
@@ -91,7 +95,7 @@ Tan, X., Ding, G., Wu, J., & Huang, T. (2026). *RenderTimePairs — Per-Frame Re
 
 [导出 BibTeX](https://zenodo.org/records/25240203/export/bibtex) · [GitHub 引用文件](CITATION.cff)
 
-复用本版数据时，请引用上面的版本 DOI。若研究还依赖仓库中的示例脚本，建议同时注明所用的 Git 提交号。
+复用本版数据时，请引用上面的版本 DOI。使用预测代码或示例脚本时，请同时注明所用的 Git 提交号。
 
 ## Zenodo 归档
 
@@ -104,11 +108,13 @@ Tan, X., Ding, G., Wu, J., & Huang, T. (2026). *RenderTimePairs — Per-Frame Re
 
 每个版本都有独立的 DOI。查找最新版本可使用[所有版本的入口](https://doi.org/10.5281/zenodo.25240202)。
 
-仓库另附两张示例图和 Python 示例。数据集不含 Blender 原始场景、完整渲染序列、内部日志或调度实验材料。
+仓库另附两张示例图、Python 示例和论文预测代码。Zenodo 数据集 DOI 对应上述测量数据与配套材料。数据集不含 Blender 原始场景、完整渲染序列、内部日志或调度实验材料。
 
 ## 许可与署名
 
-四份 CSV、原创说明文档与统计图采用[知识共享署名 4.0 国际许可协议（CC BY 4.0）](LICENSE)。可以分享、改编和商用。使用时请注明创作者，附上[许可链接](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)，说明所做的修改，并保留适用的权利声明。此数据许可不涵盖 Python 示例与第三方材料。
+四份 CSV、数据集原创说明文档与统计图采用[知识共享署名 4.0 国际许可协议（CC BY 4.0）](LICENSE)。可以分享、改编和商用。使用时请注明创作者，附上[许可链接](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)，说明所做的修改，并保留适用的权利声明。此数据许可不涵盖 Python 程序与第三方材料。
+
+`paper/` 中的预测程序与配套说明采用 [MIT 许可证](paper/LICENSE)。
 
 ### Blender Studio 原作
 

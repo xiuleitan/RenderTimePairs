@@ -4,6 +4,10 @@
 
 [![Zenodo DOI 10.5281/zenodo.25240203](https://zenodo.org/badge/DOI/10.5281/zenodo.25240203.svg)](https://doi.org/10.5281/zenodo.25240203) [![Data license CC BY 4.0](https://img.shields.io/badge/Data-CC%20BY%204.0-14765f)](LICENSE) [![Citation File Format 1.2.0](https://img.shields.io/badge/Citation-CFF%201.2.0-216493)](CITATION.cff)
 
+**Paper code** · [Reproduce Table 3](paper/README.md) · [Predictor](paper/src/predictor.py) · [Reference values](paper/expected/table3.csv)
+
+The offline prediction experiments in Section 7.2 of *Limited-Priority Scheduling with Cross-Revision Runtime Prediction for Shared GPU Rendering Clusters* cover Full, Simplified and nine baselines. Run them on CPU using the CSVs in this repository.
+
 ![119 revision pairs, 238 runs, 22,319 frame measurements](figures/summary.svg)
 
 **Per-frame rendering times across Blender shot revisions**
@@ -91,7 +95,7 @@ Tan, X., Ding, G., Wu, J., & Huang, T. (2026). *RenderTimePairs — Per-Frame Re
 
 [Export BibTeX](https://zenodo.org/records/25240203/export/bibtex) · [GitHub citation file](CITATION.cff)
 
-Cite the version DOI above when using these measurements. If you also use the example scripts, include the Git commit you ran.
+Cite the version DOI above when using these measurements. When using the prediction code or example scripts, include the Git commit you ran.
 
 ## Zenodo archive
 
@@ -104,11 +108,13 @@ Cite the version DOI above when using these measurements. If you also use the ex
 
 Each version has its own DOI. To find the latest release, follow the [all-versions DOI](https://doi.org/10.5281/zenodo.25240202).
 
-The repository includes two sample images and Python examples. The original Blender scenes, full rendered sequences, private logs and scheduling experiments are outside the scope of this dataset.
+The repository also includes two sample images, Python examples and the prediction code. The Zenodo DOI identifies the dataset archives above. The original Blender scenes, full rendered sequences, private logs and scheduling experiments are outside the scope of this dataset.
 
 ## License and attribution
 
-The four CSV files, original documentation and charts are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE). You may share and adapt this material, including for commercial use. Credit the creators, link to the [license](https://creativecommons.org/licenses/by/4.0/), indicate changes and retain applicable notices. This data license does not cover the Python examples or third-party material.
+The four CSV files, original dataset documentation and charts are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE). You may share and adapt this material, including for commercial use. Credit the creators, link to the [license](https://creativecommons.org/licenses/by/4.0/), indicate changes and retain applicable notices. This data license excludes Python code and third-party material.
+
+The prediction code and documentation under `paper/` use the [MIT License](paper/LICENSE).
 
 ### Blender Studio artwork
 
